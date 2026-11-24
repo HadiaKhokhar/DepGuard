@@ -1,0 +1,28 @@
+source .venv/bin/activate
+uvicorn app.main:app --reload --port 8000
+PGPASSWORD='password123' psql -h localhost -U depguard -d depguard -c "\dt"
+
+Library	Why DepGuard needs it
+fastapi, uvicorn	The web framework and the server that runs it
+sqlalchemy	Talks to PostgreSQL using Python classes instead of raw SQL
+alembic	Database migrations (version control for your tables)
+psycopg	The driver that lets SQLAlchemy connect to PostgreSQL
+pydantic, pydantic-settings	Validates API data and loads settings from .env
+httpx	Calls GitHub and OSV.dev APIs
+pyyaml	Parses pnpm-lock.yaml safely
+packaging	Parses and compares semantic versions
+reportlab	Generates PDF reports
+pytest	Runs your automated tests
+
+--- PHASE 1 UPDATE: What We Did ---
+1.Created the project structure (backend/app/..., frontend/, docs/) and Git repository
+2.Installed Python 3.14 venv and backend libraries (FastAPI, SQLAlchemy 2, Alembic, psycopg 3, httpx, PyYAML, ReportLab, pytest)
+3.Generated the React + Vite app and installed React Router, Axios, Recharts, Cytoscape and Lucide
+4.Configured Tailwind v4 with the default color palette removed, so only the approved black, white and gray tokens exist
+5.Built the light and dark appearances (both strictly monochrome) and the button, card, input and severity badge styles
+6.Built the FastAPI skeleton with settings from .env, CORS, /api/health and /api/health/db
+7.Created the PostgreSQL user and database, plus the SQLAlchemy session setup
+8.Defined all 7 tables and created them with an Alembic migration
+9.Connected React to FastAPI through the Vite proxy and Axios, with a live status panel
+10.Built the app layout: black sidebar, top bar, theme toggle and routes for every page
+11.Added the first automated test (health endpoint)

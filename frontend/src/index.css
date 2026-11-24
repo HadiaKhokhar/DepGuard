@@ -1,0 +1,91 @@
+@import "@fontsource-variable/inter";
+@import "tailwindcss";
+
+/* Dark mode is controlled by a "dark" class on the <html> element. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   DESIGN TOKENS: the only colors DepGuard is allowed to use.
+   "--color-*: initial" deletes ALL of Tailwind's default colors
+   (red, blue, green...). Only what is defined below exists.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-*: initial;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Approved palette */
+  --color-black: #000000;
+  --color-ink-950: #0a0a0a;
+  --color-gray-900: #171717;
+  --color-gray-500: #737373;
+  --color-gray-300: #d4d4d4;
+  --color-gray-100: #f5f5f5;
+  --color-white: #ffffff;
+
+  /* Derived neutral grays (permitted) */
+  --color-gray-800: #262626;
+  --color-gray-700: #404040;
+  --color-gray-600: #525252;
+  --color-gray-400: #a3a3a3;
+  --color-gray-200: #e5e5e5;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/* ------------------------------------------------------------------
+   SEMANTIC TOKENS: these flip between light and dark appearance.
+   Components use these names, never raw palette values.
+   ------------------------------------------------------------------ */
+:root {
+  --dg-page: #ffffff;
+  --dg-ink: #000000;
+  --dg-surface: #f5f5f5;
+  --dg-line: #d4d4d4;
+  --dg-muted: #737373;
+}
+
+.dark {
+  --dg-page: #000000;
+  --dg-ink: #ffffff;
+  --dg-surface: #0a0a0a;
+  --dg-line: #262626;
+  --dg-muted: #a3a3a3;
+}
+
+@theme inline {
+  --color-page: var(--dg-page);
+  --color-ink: var(--dg-ink);
+  --color-surface: var(--dg-surface);
+  --color-line: var(--dg-line);
+  --color-muted: var(--dg-muted);
+}
+
+/* ------------------------------------------------------------------
+   BASE STYLES
+   ------------------------------------------------------------------ */
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+    min-height: 100vh;
+    margin: 0;
+  }
+  ::selection {
+    background: var(--dg-ink);
+    color: var(--dg-page);
+  }
+  :focus-visible {
+    outline: 2px solid var(--dg-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* ------------------------------------------------------------------
