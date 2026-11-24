@@ -1,3 +1,5 @@
+import RecentScans from '../components/RecentScans'
+import ScanForm from '../components/ScanForm'
 import StatusPanel from '../components/StatusPanel'
 
 export default function HomePage() {
@@ -6,10 +8,12 @@ export default function HomePage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Dependency security, explained.</h1>
         <p className="mt-2 text-muted">
-          Submit a public GitHub repository and DepGuard maps its dependency graph and checks it for
-          known vulnerabilities and supply-chain risk signals. The submission form arrives in Phase 2.
+          Submit a public GitHub repository. DepGuard reads its package manifests and lockfiles
+          (it never runs repository code) and maps every direct and transitive dependency.
         </p>
       </div>
+      <ScanForm />
+      <RecentScans />
       <StatusPanel />
     </div>
   )

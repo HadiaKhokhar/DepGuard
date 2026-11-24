@@ -26,3 +26,19 @@ pytest	Runs your automated tests
 9.Connected React to FastAPI through the Vite proxy and Axios, with a live status panel
 10.Built the app layout: black sidebar, top bar, theme toggle and routes for every page
 11.Added the first automated test (health endpoint)
+
+--- PHASE 2 UPDATE: What We Did ---
+Built strict GitHub URL and branch validation (https only, github.com only, no credentials or ports, no path tricks), which is the SSRF defense
+Built a GitHub REST client with a fixed host, redirects disabled, timeouts, a 5 MB per-file cap, a scan time limit and clear rate-limit, not-found and private-repo errors
+Detected unsupported ecosystems (Python, Java, Rust, and others) and reported them honestly
+Wrote four manual parsers: package.json, package-lock.json (v1/v2/v3), pnpm-lock.yaml (v5/v6/v9) and yarn.lock (classic and berry)
+Resolved nested node_modules copies the way Node does, so each parent links to the correct version
+Classified direct vs transitive, and production vs development (BFS from the production roots)
+Deduplicated packages with a hash map (name@version) while keeping every separate relationship as an edge
+Handled missing lockfiles, malformed JSON/YAML, workspaces, cycles and a package-count limit
+Saved repositories, scans, dependencies and edges to PostgreSQL with real status stages
+Built the API: create, list and get scan, summary, filtered, sorted and paginated dependencies, and dependency details with parents and children
+Wrote about 60 automated tests (URLs, GitHub client with mocked responses, all six lockfile formats, edge cases)
+Built the Home form, recent scans, live scan progress, and the dependency inventory with a details drawer
+
+Known limitations (documented honestly): only root-level manifests are analyzed, so monorepo workspaces are not expanded. Vulnerability and risk columns stay empty until Phase 4. Scan configurations are recorded but behave identically until Phase 4. A scan interrupted by a server restart stays stuck until Phase 5 adds cleanup.
