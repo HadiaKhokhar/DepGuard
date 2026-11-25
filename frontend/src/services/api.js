@@ -40,3 +40,29 @@ export function errorMessage(err) {
   if (err?.code === 'ECONNABORTED') return 'The request timed out. Try again.'
   return 'Cannot reach the backend. Is uvicorn running on port 8000?'
 }
+
+// ---- Phase 3: graph and algorithms ----
+export async function getGraph(id, maxNodes = 1500) {
+  return (await api.get(`/scans/${id}/graph`, { params: { max_nodes: maxNodes } })).data
+}
+export async function getBfs(id, target) {
+  return (await api.get(`/scans/${id}/algorithms/bfs`, { params: target ? { target } : {} })).data
+}
+export async function getDfs(id) {
+  return (await api.get(`/scans/${id}/algorithms/dfs`)).data
+}
+export async function getTopo(id) {
+  return (await api.get(`/scans/${id}/algorithms/topological-sort`)).data
+}
+export async function getHeap(id, count) {
+  return (await api.get(`/scans/${id}/algorithms/priority-queue`, { params: { count } })).data
+}
+export async function getMergeSort(id, count, reverse) {
+  return (await api.get(`/scans/${id}/algorithms/merge-sort`, { params: { count, reverse } })).data
+}
+export async function getBinarySearch(id, target) {
+  return (await api.get(`/scans/${id}/algorithms/binary-search`, { params: target ? { target } : {} })).data
+}
+export async function getPaths(id, packageId) {
+  return (await api.get(`/scans/${id}/dependencies/${packageId}/paths`)).data
+}

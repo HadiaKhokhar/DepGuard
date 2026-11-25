@@ -42,3 +42,17 @@ Wrote about 60 automated tests (URLs, GitHub client with mocked responses, all s
 Built the Home form, recent scans, live scan progress, and the dependency inventory with a details drawer
 
 Known limitations (documented honestly): only root-level manifests are analyzed, so monorepo workspaces are not expanded. Vulnerability and risk columns stay empty until Phase 4. Scan configurations are recorded but behave identically until Phase 4. A scan interrupted by a server restart stays stuck until Phase 5 adds cleanup.
+
+--- PHASE 3 UPDATE: What We Did ---
+Built an adjacency-list directed graph with O(1) duplicate edge detection and graph statistics (V, E, degrees, density)
+Added a hash-map package index (name@version → record, plus name → versions)
+Wrote BFS by hand (queue, shortest path, depth) and DFS by hand (explicit stack, three-colour cycle detection, multi-path search), both safe on 5000-deep chains
+Wrote Kahn's topological sort with cycle reporting
+Wrote a binary min-heap with sift up and sift down, FIFO tie-breaking, and a severity-then-risk priority function for Phase 4
+Wrote merge sort (stable, ascending or descending, traced) and binary search (traced), plus insertion sort and linear search as experiment baselines
+Connected the engine to real scan data through graph_service and lab_service
+Added API endpoints: /graph, BFS, DFS, topological sort, priority queue, merge sort, binary search and per-package paths
+Wrote about 55 more unit tests (empty, single-node, disconnected, multi-path, cyclic and deep graphs)
+Built the Cytoscape graph page: monochrome shapes, zoom, pan, search, filters, node details and root-path highlighting
+Built the Algorithm Lab with six replay panels that play back the algorithm's real recorded steps
+Added "paths from root" to the package drawer

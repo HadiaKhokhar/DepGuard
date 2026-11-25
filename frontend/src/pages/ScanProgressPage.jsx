@@ -158,7 +158,11 @@ export default function ScanProgressPage() {
             </div>
           )}
 
-          <Link to={`/scans/${scan.id}/inventory`} className="btn-primary">View dependency inventory</Link>
+          <div className="flex flex-wrap gap-3">
+            <Link to={`/scans/${scan.id}/inventory`} className="btn-primary">Dependency inventory</Link>
+            <Link to={`/scans/${scan.id}/graph`} className="btn-secondary">Dependency graph</Link>
+            <Link to={`/scans/${scan.id}/algorithms`} className="btn-secondary">Algorithm Lab</Link>
+          </div>
         </section>
       )}
     </div>

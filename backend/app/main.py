@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import health, scans
+from app.api import algorithms, health, scans
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -23,3 +23,4 @@ app.add_middleware(
 
 app.include_router(health.router, prefix="/api")
 app.include_router(scans.router, prefix="/api")
+app.include_router(algorithms.router, prefix="/api")

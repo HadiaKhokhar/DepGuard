@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AlertTriangle, Loader2, X } from 'lucide-react'
 import { errorMessage, getDependency } from '../services/api'
+import PackagePaths from './PackagePaths'
 
 function Field({ label, children }) {
   return (
@@ -110,8 +111,9 @@ export default function DependencyDrawer({ scanId, packageId, onClose, onOpen })
             />
             <PackageList title="Depends on" items={d.children} onOpen={onOpen} emptyText="No dependencies of its own." />
 
+                       <PackagePaths scanId={scanId} packageId={packageId} />
+
             <p className="text-xs text-muted">
-              Full dependency paths from the project root are computed with BFS in Phase 3.
               A hash proves the file matches the lockfile, not that the package is safe.
             </p>
           </div>
