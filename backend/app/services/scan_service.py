@@ -156,3 +156,18 @@ def run_scan(scan_id: int, requested_branch: str | None) -> None:
         _fail(db, scan_id, "An unexpected internal error occurred while scanning.")
     finally:
         db.close()
+
+
+def fail_interrupted_scans(db: Session) -> int:
+    """Marks scans left in an active stage as failed.
+
+    Background tasks die when the server stops, so after a restart no scan that
+    is still 'active' can really be running. Assumes one server process.
+    """
+    scans = db.scalars(select(Scan).where(Scan.status.in_(st.ACTIVE))).all()
+    for scan in scans:
+        scan.status = st.FAILED
+        scan.error_message = "The scan was interrupted because the server restarted. Start a new scan."
+        scan.completed_at = datetime.now(timezone.utc)
+    db.commit()
+    return len(scans)

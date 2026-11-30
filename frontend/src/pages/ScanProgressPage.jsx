@@ -164,6 +164,7 @@ export default function ScanProgressPage() {
             <Link to={`/scans/${scan.id}/inventory`} className="btn-secondary">Dependency inventory</Link>
             <Link to={`/scans/${scan.id}/graph`} className="btn-secondary">Dependency graph</Link>
             <Link to={`/scans/${scan.id}/algorithms`} className="btn-secondary">Algorithm Lab</Link>
+            <Link to={`/scans/${scan.id}/reports`} className="btn-secondary">Reports</Link>
           </div>
         </section>
       )}

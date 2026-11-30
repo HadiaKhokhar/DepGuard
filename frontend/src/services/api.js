@@ -77,3 +77,38 @@ export async function getFindings(id, params) {
 export async function getVulnerabilities(id, params) {
   return (await api.get(`/scans/${id}/vulnerabilities`, { params })).data
 }
+
+// ---- Phase 5: history and reports ----
+export async function getHistory(params) {
+  return (await api.get('/history', { params })).data
+}
+export async function deleteScan(id) {
+  await api.delete(`/scans/${id}`)
+}
+
+// Downloads a report as a file. With responseType "blob" an error body is a Blob,
+// so it is read as text to recover the server's message.
+export async function downloadReport(id, format) {
+  try {
+    const response = await api.get(`/scans/${id}/reports/${format}`, { responseType: 'blob', timeout: 60000 })
+    const url = URL.createObjectURL(response.data)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `depguard-scan-${id}.${format}`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  } catch (err) {
+    let message = errorMessage(err)
+    if (err?.response?.data instanceof Blob) {
+      try {
+        const body = JSON.parse(await err.response.data.text())
+        if (typeof body.detail === 'string') message = body.detail
+      } catch { /* keep the default message */ }
+    }
+    const wrapped = new Error(message)
+    wrapped.userMessage = message
+    throw wrapped
+  }
+}

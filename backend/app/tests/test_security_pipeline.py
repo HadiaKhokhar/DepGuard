@@ -26,9 +26,11 @@ def db():
 def make_scan(db, config="quick", files=None):
     files = files or {"package.json": PKG, "package-lock.json": NPM_V3}
     result = extract_dependencies(files)
-    repo = Repository(owner="o", name="r", url="https://github.com/o/r")
-    db.add(repo)
-    db.flush()
+    repo = db.scalar(select(Repository).where(Repository.owner == "o", Repository.name == "r"))
+    if repo is None:
+        repo = Repository(owner="o", name="r", url="https://github.com/o/r")
+        db.add(repo)
+        db.flush()
     scan = Scan(repository_id=repo.id, branch="main", config=config, status="parsing_dependencies")
     db.add(scan)
     db.flush()
