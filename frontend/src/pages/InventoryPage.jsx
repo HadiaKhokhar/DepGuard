@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowDown, ArrowUp, Loader2, Search } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, Loader2, Search, ShieldAlert } from 'lucide-react'
+import { SeverityBadge } from '../components/Badges'
 import DependencyDrawer from '../components/DependencyDrawer'
 import Pagination from '../components/Pagination'
 import { useDebounce } from '../hooks/useDebounce'
@@ -10,6 +11,17 @@ import { rememberScan } from '../utils/scan'
 const PAGE_SIZE = 25
 const tag = 'inline-block rounded border px-2 py-0.5 text-xs font-medium'
 
+function VulnCell({ status }) {
+  if (status === 'vulnerable') {
+    return <span className="inline-flex items-center gap-1 font-semibold"><ShieldAlert size={14} /> Vulnerable</span>
+  }
+  if (status === 'none_known') return <span className="text-muted">No known advisories</span>
+  if (status === 'check_failed') {
+    return <span className="inline-flex items-center gap-1"><AlertTriangle size={14} /> Check failed</span>
+  }
+  return <span className="text-muted">Not checked</span>
+}
+
 export default function InventoryPage() {
   const { id } = useParams()
   const [scan, setScan] = useState(null)
@@ -17,6 +29,7 @@ export default function InventoryPage() {
   const [q, setQ] = useState('')
   const [direct, setDirect] = useState('')
   const [scope, setScope] = useState('')
+  const [vulnerable, setVulnerable] = useState('')
   const [sort, setSort] = useState('name')
   const [order, setOrder] = useState('asc')
   const [page, setPage] = useState(1)
@@ -29,11 +42,11 @@ export default function InventoryPage() {
   useEffect(() => {
     rememberScan(id)
     getScan(id).then(setScan).catch((err) => setError(errorMessage(err)))
-    getSummary(id).then(setSummary).catch(() => { })
+    getSummary(id).then(setSummary).catch(() => {})
   }, [id])
 
   // The query this page currently WANTS. Data is "loading" until a response for it arrives.
-  const queryKey = JSON.stringify([id, debouncedQ.trim(), direct, scope, sort, order, page])
+  const queryKey = JSON.stringify([id, debouncedQ.trim(), direct, scope, vulnerable, sort, order, page])
   const loading = loadedKey !== queryKey
 
   useEffect(() => {
@@ -42,16 +55,17 @@ export default function InventoryPage() {
     if (debouncedQ.trim()) params.q = debouncedQ.trim()
     if (direct !== '') params.direct = direct
     if (scope) params.scope = scope
+    if (vulnerable !== '') params.vulnerable = vulnerable
     getDependencies(id, params)
       .then((res) => { if (!cancelled) { setData(res); setError('') } })
       .catch((err) => { if (!cancelled) setError(errorMessage(err)) })
       .finally(() => { if (!cancelled) setLoadedKey(queryKey) })
     return () => { cancelled = true }
-  }, [id, debouncedQ, direct, scope, sort, order, page, queryKey])
+  }, [id, debouncedQ, direct, scope, vulnerable, sort, order, page, queryKey])
 
   const change = (setter) => (e) => { setter(e.target.value); setPage(1) }
-  const clearFilters = () => { setQ(''); setDirect(''); setScope(''); setPage(1) }
-  const filtered = q || direct !== '' || scope
+  const clearFilters = () => { setQ(''); setDirect(''); setScope(''); setVulnerable(''); setPage(1) }
+  const filtered = q || direct !== '' || scope || vulnerable !== ''
 
   return (
     <div className="space-y-5">
@@ -59,7 +73,8 @@ export default function InventoryPage() {
         <h1 className="text-2xl font-bold tracking-tight">Dependency inventory</h1>
         <p className="mt-1 text-sm text-muted">
           {scan ? <>{scan.owner}/{scan.name} · branch {scan.branch} · </> : null}
-          <Link to={`/scans/${id}`} className="underline">scan details</Link>
+          <Link to={`/scans/${id}`} className="underline">scan details</Link> ·{' '}
+          <Link to={`/scans/${id}/dashboard`} className="underline">dashboard</Link>
         </p>
       </div>
 
@@ -82,13 +97,13 @@ export default function InventoryPage() {
       {summary && summary.resolved_versions === false && (
         <div className="flex items-start gap-2 rounded-md border border-ink p-3 text-sm">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
-          No lockfile was found. Resolved versions are unknown and transitive dependencies cannot be listed.
+          No lockfile was found. Resolved versions are unknown, so vulnerabilities could not be matched.
         </div>
       )}
 
       <div className="card space-y-3">
-        <div className="grid gap-3 md:grid-cols-5">
-          <div className="relative md:col-span-2">
+        <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-6">
+          <div className="relative md:col-span-3 lg:col-span-2">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input
               className="input pl-9"
@@ -107,6 +122,11 @@ export default function InventoryPage() {
             <option value="">Production and dev</option>
             <option value="production">Production</option>
             <option value="development">Development</option>
+          </select>
+          <select className="input" value={vulnerable} onChange={change(setVulnerable)} aria-label="Filter by vulnerability">
+            <option value="">All packages</option>
+            <option value="true">With known vulnerabilities</option>
+            <option value="false">Without recorded vulnerabilities</option>
           </select>
           <div className="flex gap-2">
             <select className="input" value={sort} onChange={change(setSort)} aria-label="Sort by">
@@ -136,7 +156,7 @@ export default function InventoryPage() {
       )}
 
       <div className="card overflow-x-auto p-0">
-        <table className="w-full min-w-[760px] text-left text-sm">
+        <table className="w-full min-w-[900px] text-left text-sm">
           <thead className="border-b border-line text-xs uppercase tracking-wide text-muted">
             <tr>
               <th className="px-4 py-3">Package</th>
@@ -145,7 +165,7 @@ export default function InventoryPage() {
               <th className="px-4 py-3">Type</th>
               <th className="px-4 py-3">Scope</th>
               <th className="px-4 py-3">Vulnerabilities</th>
-              <th className="px-4 py-3">Risk</th>
+              <th className="px-4 py-3">Highest finding</th>
             </tr>
           </thead>
           <tbody>
@@ -180,8 +200,10 @@ export default function InventoryPage() {
                 <td className="px-4 py-3">
                   <span className={`${tag} border-line ${d.scope === 'development' ? 'border-dashed' : ''}`}>{d.scope}</span>
                 </td>
-                <td className="px-4 py-3 text-muted">Not checked</td>
-                <td className="px-4 py-3 text-muted">-</td>
+                <td className="px-4 py-3"><VulnCell status={d.vulnerability_status} /></td>
+                <td className="px-4 py-3">
+                  {d.risk_level ? <SeverityBadge severity={d.risk_level} /> : <span className="text-muted">-</span>}
+                </td>
               </tr>
             ))}
           </tbody>

@@ -1,10 +1,11 @@
 """Graph and algorithm endpoints. Every response is computed from the stored scan."""
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.scans import get_scan_or_404
 from app.database.session import get_db
-from app.models import Dependency
+from app.models import Dependency, Finding
 from app.services import graph_service, lab_service
 
 router = APIRouter(tags=["graph and algorithms"])
@@ -19,8 +20,18 @@ def graph_for(db: Session, scan_id: int) -> graph_service.ScanGraph:
 
 @router.get("/scans/{scan_id}/graph")
 def get_graph(scan_id: int, max_nodes: int = Query(1500, ge=10, le=5000), db: Session = Depends(get_db)):
-    return graph_service.graph_payload(graph_for(db, scan_id), max_nodes)
-
+    payload = graph_service.graph_payload(graph_for(db, scan_id), max_nodes)
+    flagged = set(db.scalars(
+        select(Finding.dependency_id).where(
+            Finding.scan_id == scan_id,
+            Finding.category.in_(("vulnerability", "malicious_package")),
+            Finding.dependency_id.is_not(None),
+        )
+    ))
+    for node in payload["nodes"]:
+        node["vulnerable"] = node["db_id"] in flagged
+    payload["stats"]["vulnerable_nodes"] = len(flagged)
+    return payload
 
 @router.get("/scans/{scan_id}/algorithms/bfs")
 def run_bfs(scan_id: int, target: str | None = Query(None, max_length=300), db: Session = Depends(get_db)):

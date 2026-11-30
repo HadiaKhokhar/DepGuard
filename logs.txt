@@ -56,3 +56,21 @@ Wrote about 55 more unit tests (empty, single-node, disconnected, multi-path, cy
 Built the Cytoscape graph page: monochrome shapes, zoom, pan, search, filters, node details and root-path highlighting
 Built the Algorithm Lab with six replay panels that play back the algorithm's real recorded steps
 Added "paths from root" to the package drawer
+
+
+PHASE 4 UPDATE: What We Did
+Built an OSV.dev client with batch queries, retries on timeouts and rate limits, caching and a safe advisory-ID check
+Matched versions locally against each advisory's own semver ranges (introduced, fixed and last_affected). Matches the advisory rules out are dropped and counted.
+Computed CVSS v3 scores from vector strings, and kept advisory labels when they exist
+Detected known malicious packages only from OSV MAL- records, never by guessing
+Built an npm registry client for latest version, deprecation, license, integrity, signature and attestation data
+Implemented outdated, deprecated, source, integrity (missing, weak and mismatch), provenance (never claimed "verified") and license checks
+Tagged every finding as confirmed, heuristic or missing evidence, with confidence, evidence, remediation and fix availability
+Collapsed repetitive findings into summaries and limited noisy checks to direct dependencies
+Built the documented risk formula. Identical advisories count once, and it is reproducible from stored findings.
+Ordered findings with the custom heap, and sorted vulnerability lists and riskiest packages with merge sort
+Added real scan stages: building graph, checking vulnerabilities, analyzing supply chain, calculating risk
+Added /dashboard, /findings and /vulnerabilities endpoints
+Reported honestly which checks ran, were skipped or failed (security_coverage)
+Wrote about 57 more tests (semver, matching, CVSS, mocked OSV and registry, scoring, and the full pipeline on a temporary database)
+Built the Security Dashboard, Findings page, inventory risk columns, richer package drawer and octagon vulnerable nodes, all in black, white and gray

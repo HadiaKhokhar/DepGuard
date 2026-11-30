@@ -4,6 +4,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.security import FindingOut, VulnOut
+
 
 class ScanCreate(BaseModel):
     repository_url: str = Field(min_length=1, max_length=300)
@@ -44,6 +46,7 @@ class ScanSummary(BaseModel):
     resolved_versions: bool | None
     lockfile: str | None
     warnings: list[str]
+    risk_score: float | None = None
 
 
 class DependencyOut(BaseModel):
@@ -60,7 +63,9 @@ class DependencyOut(BaseModel):
     source: str | None
     integrity: str | None
     license: str | None
-    # Filled in by Phase 4. Until then the honest answer is "not checked".
+    latest_version: str | None = None
+    is_deprecated: bool | None = None
+    # vulnerable | none_known | check_failed | not_checked
     vulnerability_status: str = "not_checked"
     risk_level: str | None = None
 
@@ -83,3 +88,6 @@ class DependencyDetail(DependencyOut):
     required_by_root: bool
     parents: list[RelatedPackage]
     children: list[RelatedPackage]
+    extra: dict[str, Any] | None = None
+    vulnerabilities: list[VulnOut] = []
+    findings: list[FindingOut] = []

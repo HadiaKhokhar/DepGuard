@@ -66,3 +66,14 @@ export async function getBinarySearch(id, target) {
 export async function getPaths(id, packageId) {
   return (await api.get(`/scans/${id}/dependencies/${packageId}/paths`)).data
 }
+
+// ---- Phase 4: security ----
+export async function getDashboard(id) {
+  return (await api.get(`/scans/${id}/dashboard`)).data
+}
+export async function getFindings(id, params) {
+  return (await api.get(`/scans/${id}/findings`, { params })).data
+}
+export async function getVulnerabilities(id, params) {
+  return (await api.get(`/scans/${id}/vulnerabilities`, { params })).data
+}

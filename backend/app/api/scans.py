@@ -5,14 +5,16 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.algorithms.priority_queue import SEVERITY_RANK
 from app.core.url_validation import InvalidInput, parse_github_url, validate_branch
 from app.database.session import get_db
-from app.models import Dependency, DependencyEdge, Scan
+from app.models import Dependency, DependencyEdge, Finding, Scan, Vulnerability
 from app.schemas.scan import (
     DependencyDetail, DependencyOut, DependencyPage, RelatedPackage,
     ScanCreate, ScanList, ScanOut, ScanSummary,
 )
 from app.services import scan_service
+from app.services.presenters import finding_out, vuln_out
 
 router = APIRouter(tags=["scans"])
 
@@ -40,6 +42,36 @@ def get_scan_or_404(db: Session, scan_id: int) -> Scan:
     if scan is None:
         raise HTTPException(status_code=404, detail="Scan not found.")
     return scan
+
+
+def enrich(db: Session, rows: list[Dependency]) -> list[DependencyOut]:
+    """Adds vulnerability status and risk level (from stored results) to dependency rows."""
+    ids = [r.id for r in rows]
+    vuln_counts: dict[int, int] = {}
+    worst: dict[int, str] = {}
+    if ids:
+        vuln_counts = dict(db.execute(
+            select(Vulnerability.dependency_id, func.count())
+            .where(Vulnerability.dependency_id.in_(ids)).group_by(Vulnerability.dependency_id)
+        ).all())
+        for dep_id, severity in db.execute(
+            select(Finding.dependency_id, Finding.severity).where(Finding.dependency_id.in_(ids))
+        ).all():
+            if dep_id not in worst or SEVERITY_RANK.get(severity, 4) < SEVERITY_RANK.get(worst[dep_id], 4):
+                worst[dep_id] = severity
+    out = []
+    for r in rows:
+        item = DependencyOut.model_validate(r)
+        osv_state = (r.extra or {}).get("osv")
+        if vuln_counts.get(r.id):
+            item.vulnerability_status = "vulnerable"
+        elif osv_state == "checked":
+            item.vulnerability_status = "none_known"
+        elif osv_state == "failed":
+            item.vulnerability_status = "check_failed"
+        item.risk_level = worst.get(r.id)
+        out.append(item)
+    return out
 
 
 @router.post("/scans", response_model=ScanOut, status_code=202)
@@ -88,7 +120,7 @@ def get_summary(scan_id: int, db: Session = Depends(get_db)):
         scan_id=scan.id, status=scan.status, total_dependencies=total, direct=direct,
         transitive=total - direct, production=production, development=total - production,
         resolved_versions=coverage.get("resolved_versions"), lockfile=coverage.get("lockfile"),
-        warnings=coverage.get("warnings", []),
+        warnings=coverage.get("warnings", []), risk_score=scan.risk_score,
     )
 
 
@@ -98,6 +130,7 @@ def list_dependencies(
     q: str | None = Query(None, max_length=100),
     direct: bool | None = None,
     scope: Literal["production", "development"] | None = None,
+    vulnerable: bool | None = None,
     sort: Literal["name", "version", "scope", "direct"] = "name",
     order: Literal["asc", "desc"] = "asc",
     page: int = Query(1, ge=1),
@@ -112,6 +145,9 @@ def list_dependencies(
         conditions.append(Dependency.is_direct.is_(direct))
     if scope:
         conditions.append(Dependency.scope == scope)
+    if vulnerable is not None:
+        vulnerable_ids = select(Vulnerability.dependency_id)
+        conditions.append(Dependency.id.in_(vulnerable_ids) if vulnerable else Dependency.id.not_in(vulnerable_ids))
 
     total = db.scalar(select(func.count()).select_from(Dependency).where(*conditions)) or 0
     column = SORT_COLUMNS[sort]
@@ -121,10 +157,7 @@ def list_dependencies(
         .order_by(ordering, Dependency.id)
         .offset((page - 1) * page_size).limit(page_size)
     ).all()
-    return DependencyPage(
-        items=[DependencyOut.model_validate(r) for r in rows],
-        total=total, page=page, page_size=page_size,
-    )
+    return DependencyPage(items=enrich(db, list(rows)), total=total, page=page, page_size=page_size)
 
 
 @router.get("/scans/{scan_id}/dependencies/{package_id}", response_model=DependencyDetail)
@@ -151,9 +184,15 @@ def get_dependency(scan_id: int, package_id: int, db: Session = Depends(get_db))
             for r, d in rows
         ]
 
+    vulns = db.scalars(select(Vulnerability).where(Vulnerability.dependency_id == dep.id)).all()
+    findings = db.scalars(select(Finding).where(Finding.dependency_id == dep.id)).all()
+    base = enrich(db, [dep])[0]
     return DependencyDetail(
-        **DependencyOut.model_validate(dep).model_dump(),
+        **base.model_dump(),
         required_by_root=dep.is_direct,
         parents=related(parent_rows),
         children=related(child_rows),
+        extra=dep.extra,
+        vulnerabilities=[vuln_out(v, dep) for v in vulns],
+        findings=[finding_out(f, dep) for f in findings],
     )

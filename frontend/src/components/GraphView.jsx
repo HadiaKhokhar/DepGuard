@@ -22,6 +22,7 @@ function buildStyle(c) {
     { selector: 'node[?direct]', style: { shape: 'round-rectangle', 'background-color': c.ink, width: 20, height: 20 } },
     { selector: 'node[kind = "root"]', style: { shape: 'diamond', 'background-color': c.ink, width: 32, height: 32, 'font-weight': 700 } },
     { selector: 'node[?dev]', style: { 'border-style': 'dashed' } },
+    { selector: 'node[?vuln]', style: { shape: 'octagon', 'border-width': 4, 'border-style': 'double', width: 24, height: 24 } },
     {
       selector: 'edge',
       style: {
@@ -57,9 +58,9 @@ export default function GraphView({ graph, dark, filter, query, pathKeys, viewCo
     const elements = [
       ...graph.nodes.map((n) => ({
         data: {
-          id: n.id, label: n.label, kind: n.kind, direct: n.is_direct, dev: n.scope === 'development',
+          id: n.id, label: n.label, kind: n.kind, direct: n.is_direct, dev: n.scope === 'development', vuln: !!n.vulnerable ,
           db_id: n.db_id, depth: n.depth, name: n.name, version: n.version, scope: n.scope,
-        },
+        }
       })),
       ...graph.edges.map((e) => ({ data: { id: `${e.source}->${e.target}`, source: e.source, target: e.target } })),
     ]

@@ -154,8 +154,7 @@ export default function GraphPage() {
                 <div className="flex items-center gap-2"><Square size={16} fill="currentColor" /> Direct dependency</div>
                 <div className="flex items-center gap-2"><Circle size={16} /> Transitive dependency</div>
                 <div className="flex items-center gap-2"><Circle size={16} strokeDasharray="3 3" /> Development (dashed outline)</div>
-                <div className="flex items-center gap-2"><Octagon size={16} /> Vulnerable (after Phase 4)</div>
-                <p className="text-xs text-muted">Click a node to highlight its shortest path from the root (BFS).</p>
+                <div className="flex items-center gap-2"><Octagon size={16} /> Package with a known vulnerability or malicious record</div>                <p className="text-xs text-muted">Click a node to highlight its shortest path from the root (BFS).</p>
               </section>
 
               <section className="card space-y-3 text-sm">

@@ -1,7 +1,6 @@
 """Creates scans and runs them in the background.
 
-Statuses are REAL stages. Phase 2 performs: retrieving repository, parsing
-dependencies. Later phases add graph/vulnerability/risk/report stages.
+Statuses are REAL stages (see statuses.py), set just before each stage runs.
 """
 import logging
 from datetime import datetime, timezone
@@ -14,22 +13,20 @@ from app.core.url_validation import RepoRef
 from app.database.session import SessionLocal
 from app.models import Dependency, DependencyEdge, Repository, Scan
 from app.scanner.models import ExtractionError, ExtractionResult, normalize_name
+from app.services import statuses as st
 from app.services.dependency_service import extract_dependencies
 from app.services.github_service import GitHubClient, GitHubError, RepositorySnapshot
+from app.services.osv_service import OsvClient
+from app.services.registry_service import NpmRegistryClient
+from app.services.security_scan import run_security_analysis
 
 logger = logging.getLogger("depguard.scan")
 
-PENDING = "pending"
-RETRIEVING = "retrieving_repository"
-PARSING = "parsing_dependencies"
-COMPLETED = "completed"
-FAILED = "failed"
-ACTIVE_STATUSES = (PENDING, RETRIEVING, PARSING)
 MAX_ACTIVE_SCANS = 5
 
 
 def count_active_scans(db: Session) -> int:
-    return db.scalar(select(func.count()).select_from(Scan).where(Scan.status.in_(ACTIVE_STATUSES))) or 0
+    return db.scalar(select(func.count()).select_from(Scan).where(Scan.status.in_(st.ACTIVE))) or 0
 
 
 def create_scan(db: Session, ref: RepoRef, config: str) -> Scan:
@@ -43,7 +40,7 @@ def create_scan(db: Session, ref: RepoRef, config: str) -> Scan:
         repo = Repository(owner=ref.owner, name=ref.name, url=ref.url)
         db.add(repo)
         db.flush()
-    scan = Scan(repository_id=repo.id, branch="", config=config, status=PENDING)
+    scan = Scan(repository_id=repo.id, branch="", config=config, status=st.PENDING)
     db.add(scan)
     db.commit()
     db.refresh(scan)
@@ -59,7 +56,7 @@ def _fail(db: Session, scan_id: int, message: str) -> None:
     db.rollback()
     scan = db.get(Scan, scan_id)
     if scan is not None:
-        scan.status = FAILED
+        scan.status = st.FAILED
         scan.error_message = message
         scan.completed_at = datetime.now(timezone.utc)
         db.commit()
@@ -121,7 +118,7 @@ def run_scan(scan_id: int, requested_branch: str | None) -> None:
             return
         repo = scan.repository
 
-        _set_status(db, scan, RETRIEVING)
+        _set_status(db, scan, st.RETRIEVING)
         settings = get_settings()
         client = GitHubClient(token=settings.github_token or None)
         try:
@@ -137,11 +134,19 @@ def run_scan(scan_id: int, requested_branch: str | None) -> None:
                 f"Unsupported ecosystem. DepGuard currently supports npm projects only. Found: {found}."
             )
 
-        _set_status(db, scan, PARSING)
+        _set_status(db, scan, st.PARSING)
         result = extract_dependencies(snapshot.files)
         _save(db, scan, snapshot, result)
+        db.commit()
 
-        scan.status = COMPLETED
+        osv, registry = OsvClient(), NpmRegistryClient()
+        try:
+            run_security_analysis(db, scan, lambda s: _set_status(db, scan, s), osv, registry)
+        finally:
+            osv.close()
+            registry.close()
+
+        scan.status = st.COMPLETED
         scan.completed_at = datetime.now(timezone.utc)
         db.commit()
     except (GitHubError, ExtractionError) as exc:
