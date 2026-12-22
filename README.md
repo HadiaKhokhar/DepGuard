@@ -1,6 +1,19 @@
-# DepGuard
+<p align="center">
+  <img src="Assests/logo.png" width="160" alt="DepGuard logo">
+</p>
 
-**Automated dependency security for software supply-chain security.**
+<h1 align="center">DepGuard</h1>
+
+<p align="center">
+  <b>Automated dependency security for software supply-chain security.</b>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/backend-FastAPI-111111?style=flat-square" alt="FastAPI">
+  <img src="https://img.shields.io/badge/frontend-React-111111?style=flat-square" alt="React">
+  <img src="https://img.shields.io/badge/database-PostgreSQL-111111?style=flat-square" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/tests-pytest-111111?style=flat-square" alt="pytest">
+</p>
 
 DepGuard analyzes the dependencies of a public GitHub repository. It extracts direct and transitive npm dependencies, builds a dependency graph, checks packages against known-vulnerability data, examines supply-chain indicators, prioritizes the findings and generates a report.
 
