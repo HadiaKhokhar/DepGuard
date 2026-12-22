@@ -1,4 +1,4 @@
-/home/kairo/Downloads/README.# DepGuard
+# DepGuard
 
 **Automated dependency security for software supply-chain security.**
 
@@ -371,7 +371,3 @@ Severity badges, charts and the dependency graph remain strictly grayscale and a
 ## Disclaimer
 
 DepGuard is an educational project. Its findings are informational and may be incomplete. License findings are policy guidance, not legal advice.
-
-## License
-
-Add a license of your choice (for example MIT) as a `LICENSE` file.
