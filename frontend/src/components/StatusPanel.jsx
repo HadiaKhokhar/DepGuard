@@ -14,8 +14,8 @@ function StatusRow({ label, status }) {
             </div>
             <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide">
                 {status.state === 'loading' && <Loader2 size={18} className="animate-spin" />}
-                {status.state === 'ok' && <CheckCircle2 size={18} />}
-                {status.state === 'error' && <XCircle size={18} />}
+                {status.state === 'ok' && <CheckCircle2 size={18} className="text-good" />}
+                {status.state === 'error' && <XCircle size={18} className="text-bad" />}
                 {status.state === 'loading' ? 'Checking' : status.state === 'ok' ? 'Online' : 'Offline'}
             </div>
         </li>

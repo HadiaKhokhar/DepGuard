@@ -1,5 +1,5 @@
 import {
-  FileText, FlaskConical, History, Home, LayoutDashboard, Network, Package, ShieldAlert,
+  Activity, FileText, FlaskConical, History, Home, LayoutDashboard, Network, Package, ShieldAlert,
 } from 'lucide-react'
 
 export const NAV_ITEMS = [
@@ -11,6 +11,7 @@ export const NAV_ITEMS = [
   { to: '/algorithms', label: 'Algorithm Lab', icon: FlaskConical, segment: 'algorithms' },
   { to: '/history', label: 'Scan History', icon: History },
   { to: '/reports', label: 'Reports', icon: FileText, segment: 'reports' },
+  { to: '/system', label: 'System Check', icon: Activity },
 ]
 
 // A link is active on its own URL AND on the per-scan URL it redirects to.

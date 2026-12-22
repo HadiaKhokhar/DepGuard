@@ -9,6 +9,8 @@ const SOURCE_EXT = new Set(['.js', '.jsx', '.css', '.html'])
 const FAMILIES = 'red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|zinc|stone'
 const NAMES = 'red|orange|yellow|green|blue|purple|pink|cyan|magenta|teal|lime|indigo|violet|brown|gold|navy|maroon|crimson|coral|salmon|aqua|olive'
 
+// The ONLY non-gray colours allowed (the theme's accent and status colours).
+const ALLOWED = new Set(['2563eb', '1d4ed8', '3b82f6', '60a5fa', '16a34a', '4ade80', 'dc2626', 'f87171'])
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name)
@@ -36,9 +38,11 @@ function audit(file, text, compiled) {
   const add = (index, kind, why) => found.push({ file, line: lineOf(text, index), kind, why, context: snippet(text, index) })
 
   for (const m of text.matchAll(/(?<![\w&])#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![0-9a-zA-Z_-])/g)) {
+    if (ALLOWED.has(m[1].toLowerCase())) continue
     const [r, g, b] = expandHex(m[1])
     if (r.toLowerCase() !== g.toLowerCase() || g.toLowerCase() !== b.toLowerCase()) add(m.index, 'hex', `#${m[1]} is not a gray`)
   }
+
   for (const m of text.matchAll(/rgba?\(\s*([\d.]+%?)[\s,]+([\d.]+%?)[\s,]+([\d.]+%?)/g)) {
     const [r, g, b] = [m[1], m[2], m[3]].map(parseFloat)
     if (r !== g || g !== b) add(m.index, 'rgb', `${m[0]} is not a gray`)

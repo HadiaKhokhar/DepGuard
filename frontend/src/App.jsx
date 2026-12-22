@@ -10,6 +10,7 @@ import InventoryPage from './pages/InventoryPage'
 import LastScanRedirect from './pages/LastScanRedirect'
 import ReportsPage from './pages/ReportsPage'
 import ScanProgressPage from './pages/ScanProgressPage'
+import SystemPage from './pages/SystemPage'
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
           <Route path="history" element={<HistoryPage />} />
+          <Route path="system" element={<SystemPage />} />
           <Route path="scans/:id" element={<ScanProgressPage />} />
           <Route path="scans/:id/dashboard" element={<DashboardPage />} />
           <Route path="scans/:id/findings" element={<FindingsPage />} />

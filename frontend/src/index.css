@@ -1,4 +1,7 @@
 @import "@fontsource-variable/inter";
+/* @import "@fontsource/archivo-black"; */
+/* @import "@fontsource/oswald"; */
+@import "@fontsource/anton";
 @import "tailwindcss";
 
 /* Dark mode is controlled by a "dark" class on the <html> element. */
@@ -33,6 +36,9 @@
 
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* --font-brand: "Archivo Black", "Inter Variable", ui-sans-serif, system-ui, sans-serif; */
+  /* --font-brand: "Oswald", "Inter Variable", ui-sans-serif, system-ui, sans-serif; */
+  --font-brand: "Anton", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ------------------------------------------------------------------
@@ -45,6 +51,10 @@
   --dg-surface: #f5f5f5;
   --dg-line: #d4d4d4;
   --dg-muted: #737373;
+  --dg-accent: #2563eb;
+  --dg-accent-strong: #1d4ed8;
+  --dg-good: #16a34a;
+  --dg-bad: #dc2626;
 }
 
 .dark {
@@ -53,6 +63,10 @@
   --dg-surface: #0a0a0a;
   --dg-line: #262626;
   --dg-muted: #a3a3a3;
+  --dg-accent: #3b82f6;
+  --dg-accent-strong: #60a5fa;
+  --dg-good: #4ade80;
+  --dg-bad: #f87171;
 }
 
 @theme inline {
@@ -61,6 +75,10 @@
   --color-surface: var(--dg-surface);
   --color-line: var(--dg-line);
   --color-muted: var(--dg-muted);
+  --color-accent: var(--dg-accent);
+  --color-accent-strong: var(--dg-accent-strong);
+  --color-good: var(--dg-good);
+  --color-bad: var(--dg-bad);
 }
 
 /* ------------------------------------------------------------------
@@ -70,22 +88,86 @@
   html {
     color-scheme: light;
   }
+
   html.dark {
     color-scheme: dark;
   }
+
   body {
     @apply bg-page text-ink font-sans antialiased;
     min-height: 100vh;
     margin: 0;
   }
+
   ::selection {
     background: var(--dg-ink);
     color: var(--dg-page);
   }
+
   :focus-visible {
-    outline: 2px solid var(--dg-ink);
+    outline: 2px solid var(--dg-accent);
     outline-offset: 2px;
   }
 }
 
 /* ------------------------------------------------------------------
+   REUSABLE COMPONENT STYLES (Tailwind v4: declared with @utility)
+   ------------------------------------------------------------------ */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors duration-150 cursor-pointer;
+}
+
+/* Primary: accent background, white text. */
+@utility btn-primary {
+  @apply btn bg-accent text-white border border-accent;
+
+  &:hover {
+    @apply bg-accent-strong border-accent-strong;
+  }
+
+  &:disabled {
+    @apply opacity-60 cursor-not-allowed;
+  }
+}
+
+/* Secondary: white background, black text, thin black border. */
+@utility btn-secondary {
+  @apply btn bg-page text-ink border border-ink;
+
+  &:hover {
+    @apply bg-surface;
+  }
+}
+
+@utility card {
+  @apply rounded-lg border border-line bg-surface p-5 shadow-sm;
+}
+
+@utility input {
+  @apply w-full rounded-md border border-line bg-page px-3 py-2 text-sm text-ink;
+
+  &::placeholder {
+    @apply text-muted;
+  }
+}
+
+/* Severity badges: grayscale shade + text label, never color alone. */
+@utility badge {
+  @apply inline-flex items-center rounded border border-gray-500 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide;
+}
+
+@utility badge-critical {
+  @apply badge bg-black text-white;
+}
+
+@utility badge-high {
+  @apply badge bg-gray-800 text-white;
+}
+
+@utility badge-medium {
+  @apply badge bg-gray-500 text-white;
+}
+
+@utility badge-low {
+  @apply badge bg-gray-300 text-black;
+}
