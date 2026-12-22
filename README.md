@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Assests/logo.png" width="160" alt="DepGuard logo">
+  <img src="Assests/logo.svg" width="130" alt="DepGuard logo">
 </p>
 
 <h1 align="center">DepGuard</h1>
